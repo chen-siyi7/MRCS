@@ -21,30 +21,6 @@ pleiotropy correction on two-sample summary statistics.
 > setting. The repository is named MRCS after the overall corrected-score
 > framework.
 
-## Repository layout
-
-```
-R/            estimators, simulation drivers, applications, plotting
-manuscript/   main text and supplement (.tex and compiled .pdf)
-figures/      figures used in the manuscript (.pdf and .png)
-results/      simulation result tables (.csv) consumed by the manuscript
-```
-
-## R code
-
-| File | Purpose |
-|------|---------|
-| `R/mrcs_core.R` | Core estimators: `est_ivw_naive`, `est_rivw` (corrected score), `est_rivw_Q` (heterogeneity-robust, recommended), `est_mrcs_v2` (mixture extension), `est_mixie` (wrapper for the mixIE package), and the rerandomization/filter helpers. All other scripts source this. |
-| `R/run_mrcs.R` | Main simulation (scenarios S0, P1–P8) → `results/main_results.csv`. |
-| `R/run_winners_curse.R` | Winner's-curse study across instrument strength → `results/winners_curse.csv`. |
-| `R/run_power_study.R` | Power and type-I error → `results/power_all_methods.csv`. |
-| `R/sim_heterogeneity.R` | Identifiability/heterogeneity simulation and `figures/heterogeneity.pdf`. |
-| `R/run_application.R` | Two real-data analyses via IEU OpenGWAS (LDL→CHD, BMI→T2D). |
-| `R/diagnose_activation.R` | Dissects mixture guard activation on the applications. |
-| `R/make_all_plots.R` | Builds the RMSE, power, and winner's-curse figures. |
-
-## Reproducing the results
-
 ### Dependencies
 
 ```r
@@ -58,17 +34,6 @@ OpenGWAS token (https://api.opengwas.io); set it before running:
 
 ```r
 Sys.setenv(OPENGWAS_JWT = "your_token_here")
-```
-
-### Simulations and figures
-
-```sh
-cd R
-Rscript run_mrcs.R            # -> ../results/main_results.csv
-Rscript run_winners_curse.R  # -> ../results/winners_curse.csv
-Rscript run_power_study.R    # -> ../results/power_all_methods.csv
-Rscript sim_heterogeneity.R  # -> ../results/heterogeneity_sim.csv, ../figures/heterogeneity.pdf
-Rscript make_all_plots.R     # -> ../figures/{rmse,power,winners_curse}.pdf
 ```
 
 ### Applications
@@ -87,18 +52,3 @@ disease `ieu-a-798`, body mass index `ieu-b-40`, type 2 diabetes
 All analyses use publicly available GWAS summary statistics accessed through
 the IEU OpenGWAS database (https://gwas.mrcieu.ac.uk). No individual-level data
 are used.
-
-## Building the manuscript
-
-```sh
-cd manuscript
-pdflatex MRCS_main.tex
-pdflatex MRCS_supplement.tex
-pdflatex MRCS_main.tex        # resolve cross-references (xr)
-pdflatex MRCS_supplement.tex
-pdflatex MRCS_main.tex
-```
-
-## License
-
-Released under the MIT License; see `LICENSE`.
