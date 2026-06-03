@@ -1,18 +1,20 @@
 ## =====================================================================
 ## make_all_plots.R  --  ALL manuscript figures in one script.
 ##
-## Produces, in the working directory:
+## Produces, in ../figures (or the working dir if that does not exist):
 ##   rmse.pdf          RMSE by scenario (IVW, RIVW, mixIE, MRCS)
 ##   power.pdf         power curves + null type-I bars (4 methods)
 ##   winners_curse.pdf relative bias vs instrument strength (winner's curse)
+##   heterogeneity.pdf identifiability limit: bias + spurious activation vs s
 ##
-## DATA SOURCES (read if present; each plot falls back to baked-in values
-## otherwise, so the script always runs):
-##   main_results.csv            -> rmse.pdf      (cols: Scenario,Method,...,RMSE)
-##   mrcs_results/power_all_methods.csv -> power.pdf (Scenario,Method,beta0,Reject)
-##   winners_curse.csv           -> winners_curse.pdf (h2,Method,RelBias,...,WCinflation)
+## DATA SOURCES (read from ../results, ./mrcs_results, or .):
+##   main_results.csv         -> rmse.pdf
+##   power_all_methods.csv    -> power.pdf
+##   winners_curse.csv        -> winners_curse.pdf
+##   heterogeneity_sim.csv    -> heterogeneity.pdf
 ##
-## No CARE anywhere (dropped from the project). MRCS is dark purple throughout.
+## One consistent palette across all four figures. MRCS is dark purple,
+## mixIE is green (#43aa8b), throughout. No CARE anywhere.
 ## Run:  Rscript make_all_plots.R     (or source() in RStudio)
 ## =====================================================================
 
@@ -37,7 +39,7 @@ open_pdf <- function(file, width, height, pointsize = 11) {
 ## still reads as the lead method against the lighter pastels.
 PAL <- c(IVW   = "#8ecae6",   # powder blue
          RIVW  = "#ffb5a7",   # peach / coral pastel
-         mixIE = "#b5e48c",   # pistachio
+         mixIE = "#43aa8b",   # green (consistent across all figures)
          MRCS  = "#9d4edd",   # macaron mauve (deepest, the lead)
          `3-sample` = "#cdb4db")  # soft lilac-grey (reference)
 LTY <- c(IVW = 3, RIVW = 2, mixIE = 5, MRCS = 1, `3-sample` = 4)
@@ -206,8 +208,59 @@ make_winners <- function(out = file.path(FIGDIR, "winners_curse.pdf")) {
   invisible(dev.off()); cat("wrote", out, "\n")
 }
 
+## =====================================================================
+## 4. Heterogeneity / identifiability figure (two panels)
+##    Reads heterogeneity_sim.csv (cols: s, bias_IVW, bias_RIVW, bias_MRCS,
+##    bias_mixIE, relbias_MRCS, relbias_mixIE, activation_rate, mean_pi).
+##    Left: relative bias of IVW, RIVW, mixIE, MRCS vs heterogeneity s.
+##    Right: MRCS guard spurious-activation rate vs s.
+## =====================================================================
+make_heterogeneity <- function(out = file.path(FIGDIR, "heterogeneity.pdf"),
+                               beta0 = 0.4) {
+  csv <- find_csv("heterogeneity_sim.csv")
+  if (is.na(csv)) { cat("heterogeneity_sim.csv not found; skipping heterogeneity.pdf\n"); return(invisible()) }
+  res <- read.csv(csv); cat("heterogeneity.pdf: using", csv, "\n")
+  open_pdf(out, 9.5, 4.4)
+  on.exit(dev.off())
+  par(mfrow = c(1,2), mar = c(4.2,4.3,2.2,0.8), mgp = c(2.4,0.7,0),
+      tcl = -0.3, las = 1)
+  ## left panel: relative bias (%)
+  rb_ivw  <- res$bias_IVW  / beta0 * 100
+  rb_rivw <- res$bias_RIVW / beta0 * 100
+  rb_mix  <- if ("relbias_mixIE" %in% names(res)) res$relbias_mixIE else res$bias_mixIE/beta0*100
+  rb_mrcs <- if ("relbias_MRCS"  %in% names(res)) res$relbias_MRCS  else res$bias_MRCS /beta0*100
+  yl <- range(0, rb_ivw, rb_rivw, rb_mix, rb_mrcs, na.rm = TRUE) * 1.1
+  plot(res$s, rb_mrcs, type = "n", ylim = yl,
+       xlab = "causal-effect heterogeneity (SD of log slope)",
+       ylab = "relative bias (%)", main = "Bias under heterogeneity, zero pleiotropy",
+       font.main = 1, cex.main = 1.1)
+  abline(h = 0, col = "grey60", lwd = 1.1)
+  lines(res$s, rb_ivw,  col = PAL["IVW"],  lwd = LWD["IVW"],  lty = LTY["IVW"]);  points(res$s, rb_ivw,  col = PAL["IVW"],  pch = PCH["IVW"],  cex = 1.5)
+  lines(res$s, rb_rivw, col = PAL["RIVW"], lwd = LWD["RIVW"], lty = LTY["RIVW"]); points(res$s, rb_rivw, col = PAL["RIVW"], pch = PCH["RIVW"], cex = 1.5)
+  lines(res$s, rb_mix,  col = PAL["mixIE"],lwd = LWD["mixIE"],lty = LTY["mixIE"]);points(res$s, rb_mix,  col = PAL["mixIE"],pch = PCH["mixIE"],cex = 1.5)
+  lines(res$s, rb_mrcs, col = PAL["MRCS"], lwd = LWD["MRCS"], lty = LTY["MRCS"]); points(res$s, rb_mrcs, col = PAL["MRCS"], pch = PCH["MRCS"], cex = 1.8)
+  legend("topleft", legend = c("IVW","RIVW","mixIE","MRCS"),
+         col = PAL[c("IVW","RIVW","mixIE","MRCS")],
+         lty = LTY[c("IVW","RIVW","mixIE","MRCS")],
+         pch = PCH[c("IVW","RIVW","mixIE","MRCS")],
+         lwd = LWD[c("IVW","RIVW","mixIE","MRCS")], bty = "n", cex = 0.9)
+  ## right panel: spurious activation rate (%)
+  act <- res$activation_rate * 100
+  plot(res$s, act, type = "o", col = PAL["MRCS"], pch = 19, lwd = LWD["MRCS"],
+       cex = 1.8, ylim = c(0,100),
+       xlab = "causal-effect heterogeneity (SD of log slope)",
+       ylab = "MRCS guard activation rate (%)",
+       main = "Spurious activation (no pleiotropy present)",
+       font.main = 1, cex.main = 1.1)
+  abline(h = 5, col = "grey60", lty = 2)
+  if ("mean_pi" %in% names(res))
+    text(res$s, act + 4, sprintf("pi=%.2f", res$mean_pi), cex = 0.7, col = "grey30")
+  cat("wrote", out, "\n")
+}
+
 ## ---- run all ---------------------------------------------------------
 make_rmse()
 make_power()
 make_winners()
+make_heterogeneity()
 cat("\nAll figures written to", normalizePath(FIGDIR), "\n")

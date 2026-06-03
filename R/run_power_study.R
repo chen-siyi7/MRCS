@@ -20,7 +20,7 @@ if (!file.exists(file.path(this_dir, "mrcs_core.R"))) this_dir <- getwd()
 source(file.path(this_dir, "mrcs_core.R"))
 
 ## ---- settings --------------------------------------------------------
-NREP_POWER   <- 300          # reps per (scenario, beta0) cell
+NREP_POWER   <- 500          # reps per (scenario, beta0) cell
 SEED         <- 4040
 INCLUDE_MIXIE<- FALSE        # set TRUE once mixIE is installed
 USE_FILTER   <- TRUE         # TRUE = filtered/guarded (manuscript primary)
@@ -58,10 +58,12 @@ for (sc in names(templates)) {
     rej <- setNames(vector("list", length(methods)), methods)
     for (i in seq_len(NREP_POWER)) {
       d0 <- generate_data(scn, DESIGN); if (is.null(d0)) next
-      df <- apply_filter(d0, KAPPA);    if (nrow(df) < 5) next
-      if ("IVW"  %in% methods){f<-est_ivw_naive(df); rej$IVW <-c(rej$IVW ,reject_at(f$beta,f$se))}
-      if ("RIVW" %in% methods){f<-est_rivw(df);      rej$RIVW<-c(rej$RIVW,reject_at(f$beta,f$se))}
-      if ("mixIE"%in% methods){f<-est_mixie(df,n_out=DESIGN$nY); rej$mixIE<-c(rej$mixIE,reject_at(f$beta,f$se))}
+      ## Baseline estimators see the same UNFILTERED set as MRCS (see the
+      ## note in run_mrcs.R); MRCS applies kappa only internally for its guard.
+      if (nrow(d0) < 5) next
+      if ("IVW"  %in% methods){f<-est_ivw_naive(d0); rej$IVW <-c(rej$IVW ,reject_at(f$beta,f$se))}
+      if ("RIVW" %in% methods){f<-est_rivw(d0);      rej$RIVW<-c(rej$RIVW,reject_at(f$beta,f$se))}
+      if ("mixIE"%in% methods){f<-est_mixie(d0,n_out=DESIGN$nY); rej$mixIE<-c(rej$mixIE,reject_at(f$beta,f$se))}
       if ("MRCS" %in% methods){f<-est_mrcs_v2(d0,kappa=KAPPA); rej$MRCS<-c(rej$MRCS,reject_at(f$beta,f$se))}
     }
     for (m in methods)

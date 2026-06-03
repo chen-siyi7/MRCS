@@ -5,10 +5,11 @@
 ##   PRIMARY:  LDL cholesterol (exposure)  ->  coronary heart disease (outcome)
 ##   CONTRAST: body mass index   (exposure)  ->  type 2 diabetes        (outcome)
 ##
-## For each analysis the script reports, for IVW-naive, RIVW, and MRCS:
+## For each analysis the script reports, for IVW-naive, RIVW, RIVW-Q
+## (heterogeneity-robust, the recommended default), mixIE, and MRCS:
 ##   point estimate, SE, 95% CI, number of instruments, and (MRCS) the guard
 ##   decision and the residual-symmetry diagnostic.  Results are written to
-##   ./mrcs_results/application_<tag>.csv  and printed.
+##   ../results/application_<tag>.csv  and printed.
 ##
 ## You provide a harmonized instrument table per analysis (see DATA FORMAT).
 ## Nothing here is fabricated: if a file is missing the analysis is skipped
@@ -45,6 +46,15 @@ LAMBDA <- qnorm(5e-8 / 2, lower.tail = FALSE)   # = 5.4513...
 ETA    <- 1                                     # rerandomization scale (paper default)
 KAPPA  <- 3                                     # weak-instrument filter (paper default)
 NBOOT  <- 1000                                  # bootstrap reps for MRCS CI
+
+## ---------------------------------------------------------------------
+## OpenGWAS access token (REQUIRED for the OpenGWAS fetch path).
+## Get a free token at https://api.opengwas.io, then UNCOMMENT the line
+## below and paste your token. Run this BEFORE the analyses execute.
+## Do NOT commit your real token (this repo's .gitignore excludes *token*
+## and .Renviron for that reason).
+## ---------------------------------------------------------------------
+# Sys.setenv(OPENGWAS_JWT = "paste_your_jwt_here")
 
 ## ---------------------------------------------------------------------
 ## OPTION 1: fetch directly from IEU OpenGWAS via TwoSampleMR.

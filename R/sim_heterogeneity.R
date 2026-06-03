@@ -90,57 +90,10 @@ print(res, row.names = FALSE, digits = 3)
 write.csv(res, file.path(OUTDIR, "heterogeneity_sim.csv"), row.names = FALSE)
 
 ## ---- figure ----------------------------------------------------------
-open_pdf <- function(file, w, h, ps = 11) {
-  ok <- FALSE
-  if (capabilities("cairo"))
-    ok <- tryCatch({ cairo_pdf(file, width = w, height = h, pointsize = ps); TRUE },
-                   error = function(e) FALSE, warning = function(w) FALSE)
-  if (!ok) pdf(file, width = w, height = h, pointsize = ps)
-}
-PAL <- c(IVW = "#8ecae6", RIVW = "#ffb5a7", MRCS = "#9d4edd", mixIE = "#43aa8b")
-
-have_mixie_col <- "relbias_mixIE" %in% names(res) && any(is.finite(res$relbias_mixIE))
-FIGDIR <- file.path(this_dir, "..", "figures"); dir.create(FIGDIR, showWarnings = FALSE)
-open_pdf(file.path(FIGDIR, "heterogeneity.pdf"), 9.5, 4.4)
-par(mfrow = c(1, 2), mar = c(4.2, 4.3, 2.2, 0.8), mgp = c(2.4, 0.7, 0),
-    tcl = -0.3, las = 1)
-## panel 1: relative bias vs heterogeneity
-ylim1 <- range(0, res$relbias_MRCS, res$bias_IVW/BETA0*100, res$bias_RIVW/BETA0*100,
-               if (have_mixie_col) res$relbias_mixIE else NULL, na.rm = TRUE) * 1.1
-plot(res$s, res$relbias_MRCS, type = "n",
-     xlab = "causal-effect heterogeneity (SD of log slope)",
-     ylab = "relative bias (%)",
-     main = "Bias under heterogeneity, zero pleiotropy",
-     font.main = 1, cex.main = 1.1, ylim = ylim1)
-abline(h = 0, col = "grey60", lwd = 1.1)
-lines(res$s, res$bias_IVW/BETA0*100,  col = PAL["IVW"],  lwd = 2.8, lty = 3)
-points(res$s, res$bias_IVW/BETA0*100, col = PAL["IVW"],  pch = 1, cex = 1.6)
-lines(res$s, res$bias_RIVW/BETA0*100, col = PAL["RIVW"], lwd = 2.8, lty = 2)
-points(res$s, res$bias_RIVW/BETA0*100,col = PAL["RIVW"], pch = 2, cex = 1.6)
-if (have_mixie_col) {
-  lines(res$s, res$relbias_mixIE, col = PAL["mixIE"], lwd = 2.8, lty = 4)
-  points(res$s, res$relbias_mixIE, col = PAL["mixIE"], pch = 5, cex = 1.5)
-}
-lines(res$s, res$relbias_MRCS,        col = PAL["MRCS"], lwd = 3.4, lty = 1)
-points(res$s, res$relbias_MRCS,       col = PAL["MRCS"], pch = 19, cex = 1.8)
-if (have_mixie_col) {
-  legend("bottomleft", c("IVW","RIVW","mixIE","MRCS"),
-         col = PAL[c("IVW","RIVW","mixIE","MRCS")],
-         lty = c(3,2,4,1), pch = c(1,2,5,19), lwd = c(2.8,2.8,2.8,3.4),
-         bty = "n", cex = 0.92)
-} else {
-  legend("bottomleft", c("IVW","RIVW","MRCS"), col = PAL[c("IVW","RIVW","MRCS")],
-         lty = c(3,2,1), pch = c(1,2,19), lwd = c(2.8,2.8,3.4), bty = "n", cex = 0.95)
-}
-## panel 2: spurious activation rate vs heterogeneity
-plot(res$s, res$activation_rate*100, type = "o", col = PAL["MRCS"],
-     pch = 19, lwd = 3.4, cex = 1.8,
-     xlab = "causal-effect heterogeneity (SD of log slope)",
-     ylab = "MRCS guard activation rate (%)",
-     main = "Spurious activation (no pleiotropy present)",
-     font.main = 1, cex.main = 1.1, ylim = c(0, 100))
-abline(h = 5, col = "grey60", lty = 2)
-text(res$s, res$activation_rate*100 + 4, sprintf("pi=%.2f", res$mean_pi),
-     cex = 0.7, col = "grey30")
-invisible(dev.off())
-cat("\nwrote heterogeneity_sim.csv to", OUTDIR, "and heterogeneity.pdf to", FIGDIR, "\n")
+## The heterogeneity figure is produced by make_all_plots.R (single source of
+## truth for all four manuscript figures, one consistent palette). This script
+## only generates heterogeneity_sim.csv. To (re)build the figure after this run:
+##     Rscript make_all_plots.R
+cat("\nwrote heterogeneity_sim.csv to", OUTDIR,
+    "\nNow run  Rscript make_all_plots.R  to build heterogeneity.pdf",
+    "(and the other three figures).\n")

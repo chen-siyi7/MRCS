@@ -86,6 +86,7 @@ for (h2 in H2_GRID) {
   est <- setNames(lapply(methods, function(x) c()), methods)
   rej <- setNames(lapply(methods, function(x) c()), methods)
   wc_infl <- c()                            # winner's-curse inflation of ghat
+  mrcs_act <- c()                           # MRCS guard activation rate (diagnostic)
   set.seed(SEED)
   for (i in seq_len(NREP)) {
     d0 <- generate_data(scn, design); if (is.null(d0)) next
@@ -93,11 +94,16 @@ for (h2 in H2_GRID) {
     nz <- which(d0$gamma != 0)
     if (length(nz)) wc_infl <- c(wc_infl,
         mean(abs(d0$ghat[nz]) / abs(d0$gamma[nz])))
-    df <- apply_filter(d0, scn$kappa); if (nrow(df) < 5) next
-    if ("IVW"   %in% methods){f<-est_ivw_naive(df); est$IVW<-c(est$IVW,f$beta);   rej$IVW<-c(rej$IVW,reject(f$beta,f$se))}
-    if ("RIVW"  %in% methods){f<-est_rivw(df);      est$RIVW<-c(est$RIVW,f$beta); rej$RIVW<-c(rej$RIVW,reject(f$beta,f$se))}
-    if ("mixIE" %in% methods){f<-est_mixie(df,n_out=design$nY); est$mixIE<-c(est$mixIE,f$beta); rej$mixIE<-c(rej$mixIE,reject(f$beta,f$se))}
-    if ("MRCS"  %in% methods){f<-est_mrcs_v2(d0,kappa=scn$kappa); est$MRCS<-c(est$MRCS,f$beta); rej$MRCS<-c(rej$MRCS,reject(f$beta,f$se))}
+    ## All point estimators see the SAME (unfiltered) instrument set. Winner's
+    ## curse lives in the near-threshold weak instruments; filtering them out
+    ## before RIVW would discard exactly what the rerandomized correction
+    ## rescues, and would not be a fair comparison against MRCS (which reverts
+    ## to unfiltered RIVW and applies kappa only internally for its guard).
+    if (nrow(d0) < 5) next
+    if ("IVW"   %in% methods){f<-est_ivw_naive(d0); est$IVW<-c(est$IVW,f$beta);   rej$IVW<-c(rej$IVW,reject(f$beta,f$se))}
+    if ("RIVW"  %in% methods){f<-est_rivw(d0);      est$RIVW<-c(est$RIVW,f$beta); rej$RIVW<-c(rej$RIVW,reject(f$beta,f$se))}
+    if ("mixIE" %in% methods){f<-est_mixie(d0,n_out=design$nY); est$mixIE<-c(est$mixIE,f$beta); rej$mixIE<-c(rej$mixIE,reject(f$beta,f$se))}
+    if ("MRCS"  %in% methods){f<-est_mrcs_v2(d0,kappa=scn$kappa); est$MRCS<-c(est$MRCS,f$beta); rej$MRCS<-c(rej$MRCS,reject(f$beta,f$se)); mrcs_act<-c(mrcs_act,isTRUE(f$activated))}
     if ("3-sample" %in% methods){d3<-gen_three_sample(scn,design)
       if(!is.null(d3)){f<-est_three_sample(d3); est[["3-sample"]]<-c(est[["3-sample"]],f$beta)}}
   }
@@ -108,10 +114,11 @@ for (h2 in H2_GRID) {
       RelBias = 100*(mean(b,na.rm=TRUE)-BETA0)/BETA0,
       AbsBias = abs(mean(b,na.rm=TRUE)-BETA0),
       RMSE = sqrt(mean((b-BETA0)^2,na.rm=TRUE)),
-      WCinflation = mean(wc_infl, na.rm=TRUE))   # same per h2; for context
+      WCinflation = mean(wc_infl, na.rm=TRUE),
+      MRCSactivation = if (m=="MRCS") mean(mrcs_act, na.rm=TRUE) else NA_real_)
   }
-  cat(sprintf("h2=%.1e  mean WC inflation of selected ghat = %.3f\n",
-              h2, mean(wc_infl,na.rm=TRUE)))
+  cat(sprintf("h2=%.1e  WC inflation=%.3f  MRCS activation=%.1f%%\n",
+              h2, mean(wc_infl,na.rm=TRUE), 100*mean(mrcs_act,na.rm=TRUE)))
 }
 wc_df <- do.call(rbind, rows)
 f <- file.path(OUTDIR, "winners_curse.csv")

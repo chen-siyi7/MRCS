@@ -85,16 +85,23 @@ one_rep <- function(scn, methods) {
   d0 <- generate_data(scn, design)
   if (is.null(d0)) return(NULL)
   out <- list()
-  ## methods that run on the FILTERED set
-  if (any(c("IVW", "RIVW", "mixIE") %in% methods)) {
-    df <- apply_filter(d0, scn$kappa)
-    if (nrow(df) < 5) return(NULL)
-    if ("IVW"  %in% methods) { f <- est_ivw_naive(df); out$IVW  <- c(f$beta, f$se) }
-    if ("RIVW" %in% methods) { f <- est_rivw(df);      out$RIVW <- c(f$beta, f$se) }
-    ## mixIE runs on the SAME selected set, using RAW estimates (its own design)
-    if ("mixIE" %in% methods) { f <- est_mixie(df, n_out = design$nY)
-                                out$mixIE <- c(f$beta, f$se) }
-  }
+  ## --- Instrument set for the baseline estimators (IVW/RIVW/mixIE) --------
+  ## FAIR_UNFILTERED = TRUE  : IVW/RIVW/mixIE see the same UNFILTERED selected
+  ##   set that MRCS sees (MRCS reverts to unfiltered RIVW and applies kappa
+  ##   only internally for its guard). This is the fair, like-for-like
+  ##   comparison and the recommended setting: pre-filtering RIVW would discard
+  ##   the near-threshold weak instruments that the rerandomized correction is
+  ##   designed to rescue.
+  ## FAIR_UNFILTERED = FALSE : legacy behavior (baseline estimators on the
+  ##   kappa-filtered set). Kept only for reproducing the older tables.
+  FAIR_UNFILTERED <- TRUE
+  dbase <- if (FAIR_UNFILTERED) d0 else apply_filter(d0, scn$kappa)
+  if (nrow(dbase) < 5) return(NULL)
+  if ("IVW"  %in% methods) { f <- est_ivw_naive(dbase); out$IVW  <- c(f$beta, f$se) }
+  if ("RIVW" %in% methods) { f <- est_rivw(dbase);      out$RIVW <- c(f$beta, f$se) }
+  ## mixIE uses RAW estimates (its own design) on the same set
+  if ("mixIE" %in% methods) { f <- est_mixie(dbase, n_out = design$nY)
+                              out$mixIE <- c(f$beta, f$se) }
   ## MRCS (v2) takes the UNFILTERED selected set and filters internally
   if ("MRCS" %in% methods) {
     f <- est_mrcs_v2(d0, kappa = scn$kappa)
