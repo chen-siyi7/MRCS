@@ -1,0 +1,10 @@
+"analysis","exposure_trait","outcome_trait","estimator","beta","se","ci_lo","ci_hi","n","phi","se_0","Delta_het","se_full"
+"body mass index -> Type 2 diabetes","body mass index","Type 2 diabetes","IVW",0.998998918677387,0.0251218675840397,0.949760058212669,1.0482377791421,446,NA,NA,NA,NA
+"body mass index -> Type 2 diabetes","body mass index","Type 2 diabetes","dIVW",1.01232745734861,0.0259118126762942,0.96154030450307,1.06311461019414,446,NA,NA,NA,NA
+"body mass index -> Type 2 diabetes","body mass index","Type 2 diabetes","MR-RAPS",1.01146861967954,0.0599075247980901,0.894049871075278,1.12888736828379,446,NA,NA,NA,NA
+"body mass index -> Type 2 diabetes","body mass index","Type 2 diabetes","RIVW",1.02241451852805,0.0267964183724818,0.969893538517982,1.07493549853811,386,7.16352497056919,0.0267964183724818,6.33997839016508e-05,0.0279543882332405
+"body mass index -> Type 2 diabetes","body mass index","Type 2 diabetes","RIVW-full",1.02241451852805,0.0279543882332405,0.967623917590895,1.0772051194652,386,7.16352497056919,0.0267964183724818,6.33997839016508e-05,0.0279543882332405
+"body mass index -> Type 2 diabetes","body mass index","Type 2 diabetes","RIVW-emp",1.02241451852805,0.0829027371959007,0.859925153624081,1.18490388343201,386,NA,NA,NA,NA
+"body mass index -> Type 2 diabetes","body mass index","Type 2 diabetes","RIVW-Q",1.02241451852805,0.221887204899883,0.587515596924276,1.45731344013182,386,7.16352497056919,NA,NA,NA
+"body mass index -> Type 2 diabetes","body mass index","Type 2 diabetes","mixIE",1.12873683474811,0.0251356691132803,1.07947092328608,1.17800274621014,446,NA,NA,NA,NA
+"body mass index -> Type 2 diabetes","body mass index","Type 2 diabetes","MRCS",0.365968206708315,0.114336917791393,0.241711403523654,0.532538965618079,386,NA,NA,NA,NA

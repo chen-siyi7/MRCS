@@ -1,0 +1,10 @@
+"analysis","exposure_trait","outcome_trait","estimator","beta","se","ci_lo","ci_hi","n","phi","se_0","Delta_het","se_full"
+"C-reactive protein -> Coronary heart disease","C-reactive protein","Coronary heart disease","IVW",-0.00267649989675069,0.0226874554293184,-0.0471439125382147,0.0417909127447133,181,NA,NA,NA,NA
+"C-reactive protein -> Coronary heart disease","C-reactive protein","Coronary heart disease","dIVW",-0.00269163604445504,0.0227515212111621,-0.0472846176183327,0.0419013455294226,181,NA,NA,NA,NA
+"C-reactive protein -> Coronary heart disease","C-reactive protein","Coronary heart disease","MR-RAPS",-0.00742232786258528,0.0453159923182091,-0.0962416728062752,0.0813970170811046,181,NA,NA,NA,NA
+"C-reactive protein -> Coronary heart disease","C-reactive protein","Coronary heart disease","RIVW",-0.0111648188671016,0.0232383149112788,-0.0567119160932081,0.0343822783590048,158,3.50442362702348,0.0232383149112788,7.71283519306358e-06,0.0234036773843092
+"C-reactive protein -> Coronary heart disease","C-reactive protein","Coronary heart disease","RIVW-full",-0.0111648188671016,0.0234036773843092,-0.0570360265403477,0.0347063888061444,158,3.50442362702348,0.0232383149112788,7.71283519306358e-06,0.0234036773843092
+"C-reactive protein -> Coronary heart disease","C-reactive protein","Coronary heart disease","RIVW-emp",-0.0111648188671016,0.0732735615959466,-0.154780999595157,0.132451361860954,158,NA,NA,NA,NA
+"C-reactive protein -> Coronary heart disease","C-reactive protein","Coronary heart disease","RIVW-Q",-0.0111648188671016,0.137168882843119,-0.280015829239615,0.257686191505411,158,3.50442362702348,NA,NA,NA
+"C-reactive protein -> Coronary heart disease","C-reactive protein","Coronary heart disease","mixIE",-0.000758693488885554,0.0295039641851013,-0.0585864632916841,0.057069076313913,181,NA,NA,NA,NA
+"C-reactive protein -> Coronary heart disease","C-reactive protein","Coronary heart disease","MRCS",-0.183242714160439,0.0635260053136503,-0.255283697045862,-0.101519090283991,158,NA,NA,NA,NA

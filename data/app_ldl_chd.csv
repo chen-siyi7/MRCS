@@ -1,0 +1,10 @@
+"analysis","exposure_trait","outcome_trait","estimator","beta","se","ci_lo","ci_hi","n","phi","se_0","Delta_het","se_full"
+"LDL cholesterol -> Coronary heart disease","LDL cholesterol","Coronary heart disease","IVW",0.388154575494243,0.0213342915976725,0.346339363962804,0.429969787025681,73,NA,NA,NA,NA
+"LDL cholesterol -> Coronary heart disease","LDL cholesterol","Coronary heart disease","dIVW",0.390255118570727,0.0216857451477581,0.347751058081121,0.432759179060333,73,NA,NA,NA,NA
+"LDL cholesterol -> Coronary heart disease","LDL cholesterol","Coronary heart disease","MR-RAPS",0.404295816510835,0.0770831042089359,0.253212932261321,0.555378700760349,73,NA,NA,NA,NA
+"LDL cholesterol -> Coronary heart disease","LDL cholesterol","Coronary heart disease","RIVW",0.392096989675149,0.0217584351960372,0.349450456690916,0.434743522659381,66,4.14762771465895,0.0217584351960372,7.64895262106148e-06,0.0219335007420432
+"LDL cholesterol -> Coronary heart disease","LDL cholesterol","Coronary heart disease","RIVW-full",0.392096989675149,0.0219335007420432,0.349107328220744,0.435086651129553,66,4.14762771465895,0.0217584351960372,7.64895262106148e-06,0.0219335007420432
+"LDL cholesterol -> Coronary heart disease","LDL cholesterol","Coronary heart disease","RIVW-emp",0.392096989675149,0.0693008491155447,0.256267325408681,0.527926653941616,66,NA,NA,NA,NA
+"LDL cholesterol -> Coronary heart disease","LDL cholesterol","Coronary heart disease","RIVW-Q",0.392096989675149,0.141136206375065,0.115470025180021,0.668723954170276,66,4.14762771465895,NA,NA,NA
+"LDL cholesterol -> Coronary heart disease","LDL cholesterol","Coronary heart disease","mixIE",0.45523174657211,0.0322782387286033,0.391966398664047,0.518497094480172,73,NA,NA,NA,NA
+"LDL cholesterol -> Coronary heart disease","LDL cholesterol","Coronary heart disease","MRCS",0.31361286012988,0.0562174710613896,0.262834685595061,0.37026881212575,66,NA,NA,NA,NA
