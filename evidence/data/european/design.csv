@@ -1,0 +1,6 @@
+case,label,exposure,outcome,discovery_id,exposure_id,outcome_id
+bmi_t2d,BMI / type 2 diabetes,Body mass index,Type 2 diabetes,pha011349.1,continuous-21001-both_sexes-irnt,finn-b-T2D
+tg_chd,Triglycerides / major CHD,Triglycerides,Major coronary heart disease,pha012133.1,biomarkers-30870-both_sexes-irnt,finn-b-I9_CHD
+ldl_chd,LDL-C / major CHD,LDL cholesterol,Major coronary heart disease,pha011827.1,biomarkers-30780-both_sexes-irnt,finn-b-I9_CHD
+hdl_chd,HDL-C / major CHD,HDL cholesterol,Major coronary heart disease,pha005207.1,biomarkers-30760-both_sexes-irnt,finn-b-I9_CHD
+sbp_stroke,SBP / stroke,Systolic blood pressure,Stroke excluding subarachnoid hemorrhage,pha011427.1,continuous-4080-both_sexes-irnt,finn-b-I9_STR
